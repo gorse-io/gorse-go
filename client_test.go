@@ -16,11 +16,9 @@ package client
 
 import (
 	"context"
-	"encoding/json"
 	"testing"
 	"time"
 
-	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -28,18 +26,6 @@ const (
 	serverEndpoint = "http://127.0.0.1:8088"
 	GorseApiKey    = ""
 )
-
-func TestFeedbackLabelsJSON(t *testing.T) {
-	const labels = `{"source":"home"}`
-	var feedback Feedback
-	require.NoError(t, json.Unmarshal([]byte(`{"Labels":`+labels+`}`), &feedback))
-	require.Equal(t, map[string]any{"source": "home"}, feedback.Labels)
-	encoded, err := json.Marshal(feedback)
-	require.NoError(t, err)
-	var fields map[string]json.RawMessage
-	require.NoError(t, json.Unmarshal(encoded, &fields))
-	require.JSONEq(t, labels, string(fields["Labels"]))
-}
 
 type GorseClientTestSuite struct {
 	suite.Suite
@@ -199,6 +185,7 @@ func (suite *GorseClientTestSuite) TestFeedback() {
 			UserId:       "2000",
 			ItemId:       "1060",
 			Value:        2.0,
+			Labels:       map[string]any{"source": "home"},
 			Timestamp:    time.Now().UTC().Truncate(time.Second),
 		},
 		{
