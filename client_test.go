@@ -185,7 +185,7 @@ func (suite *GorseClientTestSuite) TestFeedback() {
 			UserId:       "2000",
 			ItemId:       "1060",
 			Value:        2.0,
-			Labels:       map[string]any{"source": "home"},
+			Labels:       map[string]any{"device": "mobile"},
 			Timestamp:    time.Now().UTC().Truncate(time.Second),
 		},
 		{
