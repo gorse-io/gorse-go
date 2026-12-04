@@ -16,6 +16,7 @@ package client
 
 import (
 	"context"
+	"net/http"
 	"testing"
 	"time"
 
@@ -34,6 +35,27 @@ type GorseClientTestSuite struct {
 
 func (suite *GorseClientTestSuite) SetupSuite() {
 	suite.client = NewGorseClient(serverEndpoint, GorseApiKey)
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) {
+	return f(req)
+}
+
+func (suite *GorseClientTestSuite) requireNotFound(get func() error) {
+	transport := suite.client.httpClient.Transport
+	defer func() { suite.client.httpClient.Transport = transport }()
+	var status int
+	suite.client.httpClient.Transport = roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		resp, err := transport.RoundTrip(req)
+		if err == nil {
+			status = resp.StatusCode
+		}
+		return resp, err
+	})
+	suite.Require().Error(get())
+	suite.Equal(http.StatusNotFound, status)
 }
 
 func (suite *GorseClientTestSuite) TestUsers() {
@@ -98,8 +120,10 @@ func (suite *GorseClientTestSuite) TestUsers() {
 	deleteAffect, err := suite.client.DeleteUser(ctx, "1000")
 	suite.NoError(err)
 	suite.Equal(1, deleteAffect.RowAffected)
-	_, err = suite.client.GetUser(ctx, "1000")
-	suite.Equal("1000: user not found", err.Error())
+	suite.requireNotFound(func() error {
+		_, err := suite.client.GetUser(ctx, "1000")
+		return err
+	})
 }
 
 func (suite *GorseClientTestSuite) TestItems() {
@@ -153,8 +177,10 @@ func (suite *GorseClientTestSuite) TestItems() {
 	deleteAffect, err := suite.client.DeleteItem(ctx, "2000")
 	suite.NoError(err)
 	suite.Equal(1, deleteAffect.RowAffected)
-	_, err = suite.client.GetItem(ctx, "2000")
-	suite.Equal("2000: item not found", err.Error())
+	suite.requireNotFound(func() error {
+		_, err := suite.client.GetItem(ctx, "2000")
+		return err
+	})
 }
 
 func (suite *GorseClientTestSuite) TestSearchItems() {
