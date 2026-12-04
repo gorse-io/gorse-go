@@ -99,7 +99,7 @@ func (suite *GorseClientTestSuite) TestUsers() {
 	suite.NoError(err)
 	suite.Equal(1, deleteAffect.RowAffected)
 	_, err = suite.client.GetUser(ctx, "1000")
-	suite.Equal("1000: user not found", err.Error())
+	suite.EqualError(err, "user 1000 not found")
 }
 
 func (suite *GorseClientTestSuite) TestItems() {
@@ -154,7 +154,7 @@ func (suite *GorseClientTestSuite) TestItems() {
 	suite.NoError(err)
 	suite.Equal(1, deleteAffect.RowAffected)
 	_, err = suite.client.GetItem(ctx, "2000")
-	suite.Equal("2000: item not found", err.Error())
+	suite.EqualError(err, "item 2000 not found")
 }
 
 func (suite *GorseClientTestSuite) TestSearchItems() {
@@ -185,6 +185,7 @@ func (suite *GorseClientTestSuite) TestFeedback() {
 			UserId:       "2000",
 			ItemId:       "1060",
 			Value:        2.0,
+			Labels:       map[string]any{"device": "smartphone"},
 			Timestamp:    time.Now().UTC().Truncate(time.Second),
 		},
 		{

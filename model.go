@@ -22,6 +22,7 @@ type Feedback struct {
 	ItemId       string    `json:"ItemId"`
 	Value        float64   `json:"Value"`
 	Timestamp    time.Time `json:"Timestamp"`
+	Labels       any       `json:"Labels"`
 }
 
 type ErrorMessage string

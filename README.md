@@ -55,7 +55,7 @@ func main() {
 
     // Insert feedback (timestamps are time.Time)
     if _, err := gorse.InsertFeedback(ctx, []client.Feedback{
-        {FeedbackType: "watch", UserId: "bob", ItemId: "movie_1", Value: 1.0, Timestamp: time.Now().UTC().Truncate(time.Second)},
+        {FeedbackType: "watch", UserId: "bob", ItemId: "movie_1", Value: 1.0, Labels: map[string]any{"device": "smartphone"}, Timestamp: time.Now().UTC().Truncate(time.Second)},
     }); err != nil {
         log.Fatal(err)
     }
