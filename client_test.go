@@ -87,13 +87,23 @@ func (suite *GorseClientTestSuite) TestUsers() {
 	comment := "hongmi"
 	patch := UserPatch{
 		Comment: &comment,
+		Labels:  map[string]any{"profile": map[string]any{"keep": "yes", "obsolete": "old"}},
 	}
-	rowAffected, err = suite.client.UpdateUser(ctx, user.UserId, patch)
+	rowAffected, err = suite.client.UpdateUser(ctx, user.UserId, patch, false)
 	suite.NoError(err)
 	suite.Equal(1, rowAffected.RowAffected)
 	resp, err = suite.client.GetUser(ctx, "1000")
 	suite.NoError(err)
 	suite.Equal("hongmi", resp.Comment)
+
+	suite.Equal(patch.Labels, resp.Labels)
+
+	patch = UserPatch{Labels: map[string]any{"profile": map[string]any{"obsolete": nil, "new": "value"}}}
+	_, err = suite.client.UpdateUser(ctx, user.UserId, patch, true)
+	suite.Require().NoError(err)
+	resp, err = suite.client.GetUser(ctx, user.UserId)
+	suite.Require().NoError(err)
+	suite.Equal(map[string]any{"profile": map[string]any{"keep": "yes", "new": "value"}}, resp.Labels)
 
 	deleteAffect, err := suite.client.DeleteUser(ctx, "1000")
 	suite.NoError(err)
@@ -142,13 +152,23 @@ func (suite *GorseClientTestSuite) TestItems() {
 	comment := "小黄人 (2015)"
 	patch := ItemPatch{
 		Comment: &comment,
+		Labels:  map[string]any{"profile": map[string]any{"keep": "yes", "obsolete": "old"}},
 	}
-	rowAffected, err = suite.client.UpdateItem(ctx, item.ItemId, patch)
+	rowAffected, err = suite.client.UpdateItem(ctx, item.ItemId, patch, false)
 	suite.NoError(err)
 	suite.Equal(1, rowAffected.RowAffected)
 	resp, err = suite.client.GetItem(ctx, "2000")
 	suite.NoError(err)
 	suite.Equal("小黄人 (2015)", resp.Comment)
+
+	suite.Equal(patch.Labels, resp.Labels)
+
+	patch = ItemPatch{Labels: map[string]any{"profile": map[string]any{"obsolete": nil, "new": "value"}}}
+	_, err = suite.client.UpdateItem(ctx, item.ItemId, patch, true)
+	suite.Require().NoError(err)
+	resp, err = suite.client.GetItem(ctx, item.ItemId)
+	suite.Require().NoError(err)
+	suite.Equal(map[string]any{"profile": map[string]any{"keep": "yes", "new": "value"}}, resp.Labels)
 
 	deleteAffect, err := suite.client.DeleteItem(ctx, "2000")
 	suite.NoError(err)

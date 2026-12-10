@@ -141,8 +141,8 @@ func (c *GorseClient) InsertUsers(ctx context.Context, user []User) (RowAffected
 	return request[RowAffected](ctx, c, "POST", c.entryPoint+"/api/users", user)
 }
 
-func (c *GorseClient) UpdateUser(ctx context.Context, userId string, user UserPatch) (RowAffected, error) {
-	return request[RowAffected, any](ctx, c, "PATCH", fmt.Sprintf("%s/api/user/%s", c.entryPoint, userId), user)
+func (c *GorseClient) UpdateUser(ctx context.Context, userId string, user UserPatch, mergeLabels bool) (RowAffected, error) {
+	return request[RowAffected, any](ctx, c, "PATCH", fmt.Sprintf("%s/api/user/%s?mergeLabels=%t", c.entryPoint, url.PathEscape(userId), mergeLabels), user)
 }
 
 func (c *GorseClient) GetUser(ctx context.Context, userId string) (User, error) {
@@ -167,9 +167,9 @@ func (c *GorseClient) InsertItems(ctx context.Context, items []Item) (RowAffecte
 	return request[RowAffected](ctx, c, "POST", c.entryPoint+"/api/items", items)
 }
 
-func (c *GorseClient) UpdateItem(ctx context.Context, itemId string, item ItemPatch) (RowAffected, error) {
+func (c *GorseClient) UpdateItem(ctx context.Context, itemId string, item ItemPatch, mergeLabels bool) (RowAffected, error) {
 
-	return request[RowAffected, any](ctx, c, "PATCH", fmt.Sprintf("%s/api/item/%s", c.entryPoint, itemId), item)
+	return request[RowAffected, any](ctx, c, "PATCH", fmt.Sprintf("%s/api/item/%s?mergeLabels=%t", c.entryPoint, url.PathEscape(itemId), mergeLabels), item)
 }
 
 func (c *GorseClient) GetItem(ctx context.Context, itemId string) (Item, error) {
