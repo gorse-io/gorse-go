@@ -16,6 +16,7 @@ package client
 
 import (
 	"context"
+	"net/http"
 	"testing"
 	"time"
 
@@ -109,7 +110,11 @@ func (suite *GorseClientTestSuite) TestUsers() {
 	suite.NoError(err)
 	suite.Equal(1, deleteAffect.RowAffected)
 	_, err = suite.client.GetUser(ctx, "1000")
-	suite.EqualError(err, "user 1000 not found")
+	var apiErr *Error
+	suite.Require().ErrorAs(err, &apiErr)
+	suite.Equal(http.StatusNotFound, apiErr.StatusCode)
+	suite.Equal("user 1000 not found", apiErr.Message)
+	suite.EqualError(err, apiErr.Message)
 }
 
 func (suite *GorseClientTestSuite) TestItems() {

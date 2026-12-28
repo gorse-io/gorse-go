@@ -223,7 +223,7 @@ func requestWithHeaders[Response any, Body any](ctx context.Context, c *GorseCli
 		return result, err
 	}
 	if resp.StatusCode != http.StatusOK {
-		return result, ErrorMessage(buf.String())
+		return result, &Error{StatusCode: resp.StatusCode, Message: buf.String()}
 	}
 	err = json.Unmarshal([]byte(buf.String()), &result)
 	if err != nil {
