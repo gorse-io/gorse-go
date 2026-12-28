@@ -25,10 +25,14 @@ type Feedback struct {
 	Labels       any       `json:"Labels"`
 }
 
-type ErrorMessage string
+// Error contains the HTTP status code and response body of a failed request.
+type Error struct {
+	StatusCode int
+	Message    string
+}
 
-func (e ErrorMessage) Error() string {
-	return string(e)
+func (e *Error) Error() string {
+	return e.Message
 }
 
 type RowAffected struct {
