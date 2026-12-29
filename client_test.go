@@ -113,6 +113,7 @@ func (suite *GorseClientTestSuite) TestUsers() {
 	var apiErr *Error
 	suite.Require().ErrorAs(err, &apiErr)
 	suite.Equal(http.StatusNotFound, apiErr.StatusCode)
+	suite.NotEmpty(apiErr.RequestID)
 	suite.Equal("user 1000 not found", apiErr.Message)
 	suite.EqualError(err, apiErr.Message)
 }

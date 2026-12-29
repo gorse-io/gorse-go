@@ -25,10 +25,11 @@ type Feedback struct {
 	Labels       any       `json:"Labels"`
 }
 
-// Error contains the HTTP status code and response body of a failed request.
+// Error contains the HTTP status code, response body, and request ID of a failed request.
 type Error struct {
 	StatusCode int
 	Message    string
+	RequestID  string
 }
 
 func (e *Error) Error() string {
